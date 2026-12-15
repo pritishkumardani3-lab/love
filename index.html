@@ -83,8 +83,6 @@
     .switch-label { min-width: 70px; text-align: left; }
     .start-panel { padding: clamp(12px, 4vw, 28px) 0; }
     .start-panel p { color: #765e70; line-height: 1.6; }
-    .qr-code { width: min(100%, 250px); height: auto; margin: 12px auto; display: block; border-radius: 16px; }
-    .qr-caption { max-width: 350px; margin: 12px auto; color: #765e70; line-height: 1.5; }
     .access-note { max-width: 380px; margin: 18px auto 0; color: #8e7c89; font-size: 0.8rem; line-height: 1.5; }
 
     .eyebrow {
@@ -191,9 +189,8 @@
   <main id="access-gate" class="game hidden">
     <p class="eyebrow">A tiny quiz with a suspiciously big ending</p>
     <h1>This game is locked 🔒</h1>
-    <p class="qr-caption">Scan this code with your phone camera to unlock the game.</p>
-    <div id="qr-holder" aria-label="QR code to open the game"></div>
-    <p class="access-note">For fun only: this is a public page, so anyone who gets the QR link can share it.</p>
+    <p class="intro">Open the private invite link to play. This address alone does not include access.</p>
+    <p class="access-note">This is a casual link gate, not strong security: anyone who gets the invite link can forward it.</p>
   </main>
 
   <main id="game-app" class="game hidden">
@@ -205,7 +202,7 @@
       </button>
     </div>
     <section id="start-panel" class="start-panel">
-      <p class="eyebrow">QR access verified</p>
+      <p class="eyebrow">Private link accepted</p>
       <h1>The Very Serious<br>Love Quiz 💌</h1>
       <p>Flip the switch when you are ready for a few extremely important questions and one very big surprise.</p>
     </section>
@@ -231,155 +228,6 @@
 
   <script>
     const ACCESS_CODE = '143love';
-    const ACCESS_URL = new URL('https://pritishkumardani3-lab.github.io/love/');
-    ACCESS_URL.searchParams.set('unlock', ACCESS_CODE);
-
-    function makeQrCode(text) {
-      const version = 5;
-      const size = 17 + version * 4;
-      const dataCapacity = 108;
-      const errorCorrectionLength = 26;
-      const bytes = new TextEncoder().encode(text);
-      if (bytes.length > 106) throw new Error('The game URL is too long to fit in its QR code.');
-
-      const bits = [];
-      const appendBits = (value, length) => {
-        for (let bit = length - 1; bit >= 0; bit -= 1) bits.push((value >>> bit) & 1);
-      };
-      appendBits(4, 4);
-      appendBits(bytes.length, 8);
-      bytes.forEach(byte => appendBits(byte, 8));
-      for (let i = 0; i < Math.min(4, dataCapacity * 8 - bits.length); i += 1) bits.push(0);
-      while (bits.length % 8) bits.push(0);
-
-      const data = [];
-      for (let i = 0; i < bits.length; i += 8) {
-        data.push(bits.slice(i, i + 8).reduce((value, bit) => (value << 1) | bit, 0));
-      }
-      let padIndex = 0;
-      while (data.length < dataCapacity) data.push(padIndex++ % 2 === 0 ? 0xec : 0x11);
-
-      const exponent = new Array(512);
-      const logarithm = new Array(256);
-      let factor = 1;
-      for (let i = 0; i < 255; i += 1) {
-        exponent[i] = factor;
-        logarithm[factor] = i;
-        factor <<= 1;
-        if (factor & 0x100) factor ^= 0x11d;
-      }
-      for (let i = 255; i < exponent.length; i += 1) exponent[i] = exponent[i - 255];
-      const multiply = (left, right) => left && right ? exponent[logarithm[left] + logarithm[right]] : 0;
-      let generator = [1];
-      for (let i = 0; i < errorCorrectionLength; i += 1) {
-        const next = new Array(generator.length + 1).fill(0);
-        generator.forEach((value, position) => {
-          next[position] ^= value;
-          next[position + 1] ^= multiply(value, exponent[i]);
-        });
-        generator = next;
-      }
-      const remainder = data.concat(new Array(errorCorrectionLength).fill(0));
-      for (let i = 0; i < data.length; i += 1) {
-        const leading = remainder[i];
-        if (leading) {
-          generator.forEach((value, position) => {
-            remainder[i + position] ^= multiply(value, leading);
-          });
-        }
-      }
-      const codewords = data.concat(remainder.slice(data.length));
-      const matrix = Array.from({ length: size }, () => new Array(size).fill(null));
-      const set = (x, y, value) => { matrix[y][x] = value; };
-
-      function addFinder(centerX, centerY) {
-        for (let dy = -1; dy <= 7; dy += 1) {
-          for (let dx = -1; dx <= 7; dx += 1) {
-            const x = centerX + dx;
-            const y = centerY + dy;
-            if (x < 0 || y < 0 || x >= size || y >= size) continue;
-            const distance = Math.max(Math.abs(dx - 3), Math.abs(dy - 3));
-            set(x, y, dx >= 0 && dx <= 6 && dy >= 0 && dy <= 6 && (distance === 3 || distance <= 1));
-          }
-        }
-      }
-
-      addFinder(3, 3);
-      addFinder(size - 4, 3);
-      addFinder(3, size - 4);
-      for (let i = 8; i < size - 8; i += 1) {
-        if (matrix[6][i] === null) set(i, 6, i % 2 === 0);
-        if (matrix[i][6] === null) set(6, i, i % 2 === 0);
-      }
-      for (let dy = -2; dy <= 2; dy += 1) {
-        for (let dx = -2; dx <= 2; dx += 1) {
-          set(size - 7 + dx, size - 7 + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
-        }
-      }
-
-      for (let i = 0; i <= 5; i += 1) set(8, i, false);
-      set(8, 7, false);
-      set(8, 8, false);
-      set(7, 8, false);
-      for (let i = 9; i < 15; i += 1) set(14 - i, 8, false);
-      for (let i = 0; i < 8; i += 1) set(size - 1 - i, 8, false);
-      for (let i = 8; i < 15; i += 1) set(8, size - 15 + i, false);
-      set(8, size - 8, true);
-
-      let bitIndex = 0;
-      let upward = true;
-      for (let right = size - 1; right >= 1; right -= 2) {
-        if (right === 6) right -= 1;
-        for (let vertical = 0; vertical < size; vertical += 1) {
-          const y = upward ? size - 1 - vertical : vertical;
-          for (let offset = 0; offset < 2; offset += 1) {
-            const x = right - offset;
-            if (matrix[y][x] !== null) continue;
-            const value = bitIndex < codewords.length * 8
-              ? (codewords[bitIndex >>> 3] >>> (7 - (bitIndex & 7))) & 1
-              : 0;
-            set(x, y, Boolean(value ^ ((x + y) % 2 === 0 ? 1 : 0)));
-            bitIndex += 1;
-          }
-        }
-        upward = !upward;
-      }
-
-      const formatData = 1 << 3;
-      let formatRemainder = formatData << 10;
-      for (let i = 14; i >= 10; i -= 1) {
-        if ((formatRemainder >>> i) & 1) formatRemainder ^= 0x537 << (i - 10);
-      }
-      const formatBits = ((formatData << 10) | formatRemainder) ^ 0x5412;
-      const setFormat = (bit, x, y) => set(x, y, Boolean((formatBits >>> bit) & 1));
-      for (let i = 0; i <= 5; i += 1) setFormat(i, 8, i);
-      setFormat(6, 8, 7);
-      setFormat(7, 8, 8);
-      setFormat(8, 7, 8);
-      for (let i = 9; i < 15; i += 1) setFormat(i, 14 - i, 8);
-      for (let i = 0; i < 8; i += 1) setFormat(i, size - 1 - i, 8);
-      for (let i = 8; i < 15; i += 1) setFormat(i, 8, size - 15 + i);
-      set(8, size - 8, true);
-
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('class', 'qr-code');
-      svg.setAttribute('viewBox', `-4 -4 ${size + 8} ${size + 8}`);
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', 'Scan to open the love quiz');
-      svg.setAttribute('shape-rendering', 'crispEdges');
-      const background = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      background.setAttribute('fill', '#fff');
-      background.setAttribute('d', `M-4-4h${size + 8}v${size + 8}H-4z`);
-      const modules = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      let path = '';
-      matrix.forEach((row, y) => row.forEach((dark, x) => {
-        if (dark) path += `M${x} ${y}h1v1h-1z`;
-      }));
-      modules.setAttribute('fill', '#281b2b');
-      modules.setAttribute('d', path);
-      svg.append(background, modules);
-      return svg;
-    }
 
     const questions = [
       { id: 'hello', prompt: 'Hi! What do you say back?', placeholder: 'Type hello…', helper: 'This is the easiest test you will ever take.' },
@@ -392,7 +240,6 @@
     ];
 
     const accessGate = document.getElementById('access-gate');
-    const qrHolder = document.getElementById('qr-holder');
     const gameApp = document.getElementById('game-app');
     const gameSwitch = document.getElementById('game-switch');
     const switchLabel = document.getElementById('switch-label');
@@ -651,7 +498,6 @@
       gameApp.classList.remove('hidden');
     } else {
       accessGate.classList.remove('hidden');
-      qrHolder.append(makeQrCode(ACCESS_URL.href));
     }
   </script>
 </body>
