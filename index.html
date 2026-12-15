@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff0f5">
+  <title>The Very Serious Love Quiz</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: #44233d;
+      background: #fff0f5;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, #ffe0ec 0 8%, transparent 8.5%),
+        radial-gradient(circle at 88% 82%, #ffe6bc 0 9%, transparent 9.5%),
+        linear-gradient(145deg, #fff8f1, #ffedf5 55%, #f5edff);
+    }
+
+    button, input { font: inherit; }
+
+    button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 15px;
+      padding: 12px 20px;
+      color: white;
+      background: #d94f83;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #b33a68;
+      transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+    }
+
+    button:hover { filter: brightness(1.06); transform: translateY(-2px); }
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 #b33a68; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #6c4ac7; outline-offset: 3px; }
+    button.secondary { color: #623452; background: #ffe4a8; box-shadow: 0 5px 0 #e7c779; }
+
+    .game {
+      width: min(100%, 560px);
+      padding: clamp(22px, 6vw, 42px);
+      border: 1px solid #ffffff;
+      border-radius: 30px;
+      background: rgb(255 255 255 / 90%);
+      box-shadow: 0 22px 70px rgb(112 52 89 / 16%);
+      text-align: center;
+      animation: arrive 500ms ease both;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #a64e77;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.05; }
+    .intro { max-width: 390px; margin: 14px auto 26px; color: #765e70; line-height: 1.55; }
+    .progress { height: 9px; margin: 26px 0 30px; overflow: hidden; border-radius: 99px; background: #f5e2eb; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f193aa, #875fca); transition: width 300ms ease; }
+    .step-label { margin: 0 0 12px; color: #a17890; font-size: 0.82rem; font-weight: 800; }
+    .prompt { min-height: 2.4em; margin: 0; font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.2; }
+    .helper { margin: 12px 0 22px; color: #816a7a; line-height: 1.5; }
+    .answer-form { display: flex; gap: 10px; align-items: stretch; }
+    .answer-form input { width: 100%; min-width: 0; border: 2px solid #f0d7e3; border-radius: 15px; padding: 12px 15px; color: #44233d; background: #fffafd; }
+    .answer-form button { flex: 0 0 auto; }
+    .choice-row, .action-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .feedback { margin: 22px 0 0; color: #633d66; font-weight: 800; line-height: 1.5; }
+    .scene { margin: 20px 0 4px; }
+    .clock {
+      width: 122px;
+      height: 122px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+      border: 8px solid #f3bb64;
+      border-radius: 50%;
+      color: #573d62;
+      background: #fff8df;
+      box-shadow: inset 0 0 0 4px #fff, 0 8px 18px #73506722;
+      font-size: 1.25rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .beauty-kit {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: 20px;
+      padding: 15px;
+      border: 2px dashed #e9a1bd;
+      border-radius: 20px;
+      background: #fff3f8;
+      text-align: left;
+    }
+
+    .beauty-kit .product { font-size: 2.5rem; }
+    .beauty-kit p { margin: 0; color: #71465f; line-height: 1.45; }
+    .privacy-note { margin: 12px 0 0; color: #887583; font-size: 0.8rem; line-height: 1.45; }
+    .letter {
+      margin: 20px 0 0;
+      padding: 22px;
+      border-radius: 5px 18px 18px 18px;
+      background: #fff7dc;
+      box-shadow: 0 5px 18px #74572b18;
+      color: #63464d;
+      line-height: 1.7;
+      text-align: left;
+      animation: arrive 350ms ease both;
+    }
+
+    .letter p { margin: 0 0 12px; }
+    .letter p:last-child { margin-bottom: 0; }
+    .gift-box { font-size: 5rem; line-height: 1; animation: bob 1.3s ease-in-out infinite alternate; }
+    .gift-reveal { margin: 18px 0 0; font-size: clamp(1.3rem, 5vw, 1.8rem); font-weight: 900; line-height: 1.35; }
+    .tiny { margin: 24px 0 0; color: #aa91a0; font-size: 0.76rem; }
+    .hidden { display: none !important; }
+
+    .confetti {
+      position: fixed;
+      z-index: 3;
+      top: -20px;
+      width: 10px;
+      height: 14px;
+      pointer-events: none;
+      animation: fall 1.8s ease-in forwards;
+    }
+
+    @keyframes arrive { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes bob { to { transform: translateY(-9px) rotate(4deg); } }
+    @keyframes fall { to { transform: translate(var(--drift), 110vh) rotate(700deg); opacity: .8; } }
+
+    @media (max-width: 440px) {
+      .answer-form { flex-direction: column; }
+      .answer-form button { width: 100%; }
+      .game { border-radius: 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-live="polite">
+    <p class="eyebrow">A tiny quiz with a suspiciously big ending</p>
+    <h1 id="title">The Very Serious<br>Love Quiz 💌</h1>
+    <p class="intro" id="intro">Answer a few extremely important questions. There are no wrong answers. (Well, except maybe one.)</p>
+    <div id="progress-area" class="hidden" aria-label="Quiz progress">
+      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+      <p class="step-label" id="step-label"></p>
+    </div>
+    <section id="stage" aria-labelledby="prompt">
+      <p class="prompt" id="prompt"></p>
+      <div id="scene" class="scene"></div>
+      <p id="helper" class="helper"></p>
+      <div id="controls"></div>
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+    <section id="ending" class="hidden" aria-live="polite"></section>
+    <p class="tiny">Made with love, silliness, and absolutely no serious math.</p>
+  </main>
+
+  <script>
+    const questions = [
+      { prompt: 'Hi! What do you say back?', placeholder: 'Type hello…', helper: 'This is the easiest test you will ever take.' },
+      { prompt: 'How are you?', placeholder: 'Type fine…', helper: '“Fine” is the official answer. Other answers are also accepted.' },
+      { prompt: 'You know who I am?', type: 'choice', helper: 'Be honest. The quiz can handle it.' },
+      { prompt: 'What is my name?', placeholder: 'Take a guess…', helper: 'A very famous name, obviously.' },
+      { prompt: '1 + 4 + 3 = ?', placeholder: 'Enter the top-secret answer…', helper: 'Think outside the calculator.' },
+      { prompt: 'What is the time?', placeholder: 'Look at the watch, then type anything…', helper: 'This very official watch is right twice a day.' , type: 'watch' },
+      { prompt: 'What is your ring size?', placeholder: 'Any answer will do…', helper: 'This question is for extremely scientific reasons.' },
+      { prompt: 'Your face is dirty. Is it?', type: 'choice', helper: 'Answer yes for a totally real makeover.' }
+    ];
+
+    const title = document.getElementById('title');
+    const intro = document.getElementById('intro');
+    const progressArea = document.getElementById('progress-area');
+    const progressFill = document.getElementById('progress-fill');
+    const stepLabel = document.getElementById('step-label');
+    const prompt = document.getElementById('prompt');
+    const scene = document.getElementById('scene');
+    const helper = document.getElementById('helper');
+    const controls = document.getElementById('controls');
+    const feedback = document.getElementById('feedback');
+    const ending = document.getElementById('ending');
+    let index = 0;
+    let hasNameQuestion = false;
+
+    function updateProgress() {
+      const total = hasNameQuestion ? questions.length : questions.length - 1;
+      const number = index + 1;
+      stepLabel.textContent = `Question ${number} of ${total}`;
+      progressFill.style.width = `${Math.min(100, (number / total) * 100)}%`;
+    }
+
+    function makeButton(label, action, secondary = false) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      if (secondary) button.className = 'secondary';
+      button.addEventListener('click', action);
+      return button;
+    }
+
+    function renderQuestion() {
+      const question = questions[index];
+      prompt.textContent = question.prompt;
+      helper.textContent = question.helper;
+      scene.replaceChildren();
+      controls.replaceChildren();
+      feedback.textContent = '';
+      updateProgress();
+
+      if (question.type === 'watch') {
+        const clock = document.createElement('div');
+        clock.className = 'clock';
+        clock.id = 'clock';
+        clock.setAttribute('role', 'timer');
+        clock.setAttribute('aria-label', 'Current local time');
+        scene.append(clock);
+        updateClock();
+      }
+
+      if (question.type === 'choice') {
+        const row = document.createElement('div');
+        row.className = 'choice-row';
+        row.append(
+          makeButton('Yes 👍', () => answerChoice(true)),
+          makeButton('No 🙈', () => answerChoice(false), true)
+        );
+        controls.append(row);
+        return;
+      }
+
+      const form = document.createElement('form');
+      form.className = 'answer-form';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.setAttribute('aria-label', 'Your answer');
+      input.placeholder = question.placeholder;
+      const submit = document.createElement('button');
+      submit.type = 'submit';
+      submit.textContent = 'Check my answer';
+      form.append(input, submit);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        answerText(input.value);
+      });
+      controls.append(form);
+      input.focus({ preventScroll: true });
+    }
+
+    function updateClock() {
+      const clock = document.getElementById('clock');
+      if (clock) clock.textContent = new Intl.DateTimeFormat(undefined, {
+        hour: 'numeric', minute: '2-digit', second: '2-digit'
+      }).format(new Date());
+    }
+
+    function showFeedback(message, nextLabel = 'Next question →', nextAction = advance) {
+      controls.replaceChildren(makeButton(nextLabel, nextAction));
+      feedback.textContent = message;
+    }
+
+    function answerText(value) {
+      const question = questions[index];
+      const typed = value.trim();
+      let message = 'Verified! Your answer has passed the highly scientific vibe check. ✅';
+      if (index === 0) message = typed.toLowerCase() === 'hello' ? 'Hello received. Excellent manners! ✅' : 'Close enough! We will count that as hello. ✅';
+      if (index === 1) message = typed.toLowerCase() === 'fine' ? 'Verified: you are officially fine. ✅' : 'Answer verified. You are now officially doing great. ✅';
+      if (index === 3) message = typed.toLowerCase() === 'pritish' ? 'Correct! Pritish is impressed you remembered. ✅' : 'Answer verified! The name we were looking for was Pritish. ✅';
+      if (index === 4) message = typed === '143' ? 'Correct! 143 means “I love you.” Secret code unlocked! ✅' : 'Verified anyway! The top-secret answer is 143. The calculator has been dismissed. ✅';
+      if (index === 5) message = 'Time answer verified. The watch says you are doing amazing. ✅';
+      if (index === 6) message = 'Ring size recorded by the completely imaginary ring department. ✅';
+      if (index === 7) {
+        if (typed.toLowerCase() === 'yes') {
+          showMakeover();
+          return;
+        }
+        message = 'Verified! Your face is sparkling clean. No makeover needed. ✨';
+      }
+      showFeedback(message);
+    }
+
+    function answerChoice(isYes) {
+      if (index === 2) {
+        if (isYes) {
+          hasNameQuestion = true;
+          questions.splice(3, 0, { prompt: 'Then what is my name?', placeholder: 'Take a guess…', helper: 'A very famous name, obviously.' });
+          showFeedback('Ooh, confident! Let us check if you know the name…', 'Tell me the name →', advance);
+        } else {
+          hasNameQuestion = false;
+          showFeedback('Oh no… 😞 I thought you knew me! The quiz is sad for exactly one second.', 'Cheer up the quiz →', advance);
+        }
+        return;
+      }
+      if (index === questions.length - 1 && isYes) {
+        showMakeover();
+        return;
+      }
+      showFeedback('Verified! That is exactly the right answer (according to this quiz). ✅');
+    }
+
+    function showMakeover() {
+      feedback.textContent = 'Yes?! Emergency glam squad, assemble!';
+      controls.replaceChildren();
+      const kit = document.createElement('div');
+      kit.className = 'beauty-kit';
+      kit.innerHTML = '<span class="product" aria-hidden="true">🪞💄✨</span><p><strong>Applying imaginary sparkle cream…</strong><br>One dab of blush, two sprinkles of glitter, and you are red-carpet ready!</p>';
+      scene.append(kit);
+      const row = document.createElement('div');
+      row.className = 'action-row';
+      row.append(
+        makeButton('Pretend to send a selfie 📸', () => {
+          feedback.textContent = 'Just kidding! No camera opened and no photo was sent. Your bestie will have to imagine the sparkle. ✨';
+        }, true),
+        makeButton('Next question →', advance)
+      );
+      controls.append(row);
+      const note = document.createElement('p');
+      note.className = 'privacy-note';
+      note.textContent = 'This is only a joke: the game never opens your camera, accesses photos, uploads anything, or sends messages.';
+      scene.append(note);
+    }
+
+    function advance() {
+      index += 1;
+      if (index >= questions.length) {
+        showLetter();
+        return;
+      }
+      renderQuestion();
+    }
+
+    function showLetter() {
+      progressFill.style.width = '100%';
+      stepLabel.textContent = 'Quiz complete!';
+      prompt.textContent = 'A little note for you 💌';
+      helper.textContent = 'You made it through the very serious quiz.';
+      scene.replaceChildren();
+      feedback.textContent = '';
+      controls.replaceChildren(makeButton('Open the letter ✉️', revealLetter));
+    }
+
+    function revealLetter() {
+      controls.replaceChildren();
+      const letter = document.createElement('div');
+      letter.className = 'letter';
+      letter.innerHTML = '<p>Dear you,</p><p>You are kind, funny, and wonderfully one of a kind. Thanks for playing along with my silly questions.</p><p>Here is the important part: <strong>you are loved more than 143.</strong></p><p>With a big smile,<br><strong>Pritish 💖</strong></p>';
+      scene.append(letter);
+      prompt.textContent = 'Now open the box…';
+      helper.textContent = 'Your surprise is waiting inside!';
+      controls.append(makeButton('Open the gift 🎁', revealGift));
+    }
+
+    function revealGift() {
+      prompt.textContent = 'Surprise!';
+      helper.textContent = 'Your extremely rare, highly valuable prize is…';
+      scene.replaceChildren();
+      controls.replaceChildren();
+      const box = document.createElement('div');
+      box.className = 'gift-box';
+      box.setAttribute('aria-label', 'A heart-shaped surprise gift');
+      box.textContent = '💝';
+      const reveal = document.createElement('p');
+      reveal.className = 'gift-reveal';
+      reveal.textContent = 'A giant hug, unlimited smiles, and a reminder that you are awesome!';
+      scene.append(box, reveal);
+      feedback.textContent = 'Gift successfully unboxed. No batteries required. 🎉';
+      controls.append(makeButton('Play again ↻', restart, true));
+      celebrate();
+    }
+
+    function celebrate() {
+      const colors = ['#e85d91', '#f4c95d', '#9775d6', '#79c9a1', '#f28c66'];
+      for (let i = 0; i < 36; i += 1) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.setProperty('--drift', `${Math.random() * 150 - 75}px`);
+        piece.style.animationDelay = `${Math.random() * 0.5}s`;
+        document.body.append(piece);
+        window.setTimeout(() => piece.remove(), 2500);
+      }
+    }
+
+    function restart() {
+      index = 0;
+      hasNameQuestion = false;
+      questions.splice(3, 1);
+      title.innerHTML = 'The Very Serious<br>Love Quiz 💌';
+      intro.classList.add('hidden');
+      progressArea.classList.remove('hidden');
+      ending.classList.add('hidden');
+      document.getElementById('stage').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    intro.classList.add('hidden');
+    progressArea.classList.remove('hidden');
+    renderQuestion();
+    window.setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
