@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6f7">
+  <meta name="description" content="A little love game made for Subhu, with five challenges, three surprises, and a letter.">
+  <title>For Subhu, with love</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #442b3a;
+      --muted: #866c7a;
+      --rose: #d84e78;
+      --rose-dark: #b6335e;
+      --pink: #fff0f3;
+      --paper: #fffdfc;
+      --line: #f0dce2;
+      --gold: #d7a84b;
+      font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 12% 8%, #ffe1ea 0, transparent 38%),
+                  radial-gradient(ellipse at 92% 78%, #fff0d9 0, transparent 32%), #fff8f8;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #e783a0; outline-offset: 3px; }
+    .shell { width: min(100% - 32px, 760px); margin: 0 auto; padding: 24px 0 52px; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .brand { color: var(--rose-dark); font-size: .9rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .tiny-heart { color: var(--rose); }
+    .card {
+      position: relative; overflow: hidden; padding: clamp(24px, 6vw, 52px);
+      border: 1px solid rgba(240, 220, 226, .9); border-radius: 28px;
+      background: rgba(255, 253, 252, .92); box-shadow: 0 18px 55px rgba(111, 54, 77, .10);
+    }
+    .card::before { content: "♥"; position: absolute; top: 10px; right: 24px; color: #fff0f3; font-size: 8rem; line-height: 1; transform: rotate(14deg); pointer-events: none; }
+    .content { position: relative; z-index: 1; }
+    .eyebrow { margin: 0 0 10px; color: var(--rose); font-size: .78rem; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    h1, h2, p { position: relative; }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.4rem, 8vw, 4.7rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.02; }
+    h2 { margin: 0 0 14px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.8rem, 5vw, 2.5rem); font-weight: 500; letter-spacing: -.025em; }
+    .lead { max-width: 550px; margin: 18px 0 26px; color: var(--muted); font-size: 1.08rem; line-height: 1.7; }
+    .button {
+      display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border: 0; border-radius: 999px; background: var(--rose); color: white;
+      font-weight: 800; box-shadow: 0 7px 18px rgba(216, 78, 120, .23); transition: transform .18s, background .18s;
+    }
+    .button:hover { background: var(--rose-dark); transform: translateY(-2px); }
+    .button.secondary { border: 1px solid var(--line); background: white; color: var(--rose-dark); box-shadow: none; }
+    .button:disabled { cursor: not-allowed; opacity: .48; transform: none; }
+    .welcome-art { margin: 20px 0; font-size: clamp(3rem, 12vw, 6rem); letter-spacing: .12em; }
+    .roadmap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 28px 0; }
+    .roadmap span { padding: 11px 5px; border: 1px solid var(--line); border-radius: 14px; background: #fff8f9; color: var(--muted); font-size: .8rem; text-align: center; }
+    .roadmap b { display: block; margin-bottom: 4px; font-size: 1.2rem; }
+    .game-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 25px; }
+    .game-head .eyebrow { margin: 0; }
+    .counter { color: var(--muted); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+    .track { height: 8px; margin: 0 0 32px; overflow: hidden; border-radius: 99px; background: #f8e6eb; }
+    .track-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ed85a1, var(--rose)); transition: width .35s ease; }
+    .prompt { margin: 0 0 18px; color: var(--muted); line-height: 1.65; }
+    .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+    .choice, .memory-card {
+      min-height: 54px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 16px;
+      background: white; color: var(--ink); font-weight: 700; transition: .18s;
+    }
+    .choice:hover, .memory-card:hover { border-color: #e783a0; background: #fff7f9; transform: translateY(-1px); }
+    .feedback { min-height: 28px; margin: 15px 0 0; color: var(--rose-dark); font-weight: 750; }
+    .challenge-actions { margin-top: 16px; }
+    .word-form { display: flex; flex-wrap: wrap; gap: 10px; }
+    .word-form input { width: min(100%, 300px); min-height: 48px; padding: 11px 15px; border: 1px solid var(--line); border-radius: 14px; background: white; color: var(--ink); text-transform: uppercase; letter-spacing: .15em; }
+    .heart-game { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .heart-button { width: 94px; height: 94px; border: 1px solid #f4c8d4; border-radius: 50%; background: #fff0f4; color: var(--rose); font-size: 2.8rem; transition: transform .12s; }
+    .heart-button:active { transform: scale(.88); }
+    .memory-grid { display: grid; grid-template-columns: repeat(3, minmax(65px, 100px)); gap: 10px; }
+    .memory-card { min-height: 84px; font-size: 1.8rem; }
+    .memory-card.matched { border-color: #b5d9bb; background: #f0faf1; }
+    .gift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0 8px; }
+    .gift {
+      min-height: 170px; padding: 18px 12px; border: 1px solid var(--line); border-radius: 20px;
+      background: linear-gradient(160deg, #fff, #fff4f6); text-align: center;
+    }
+    .gift-icon { display: block; margin: 4px 0 8px; font-size: 2.4rem; }
+    .gift h3 { margin: 0 0 12px; font-size: .95rem; }
+    .gift-note { margin: 12px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+    .gift .button { min-height: 40px; padding: 9px 14px; font-size: .85rem; }
+    .letter {
+      margin-top: 24px; padding: clamp(20px, 5vw, 34px); border: 1px solid #f1dfbf; border-radius: 18px;
+      background: linear-gradient(145deg, #fffdf5, #fff9eb); box-shadow: 0 10px 24px rgba(133, 101, 48, .07);
+    }
+    .letter p { margin: 0 0 16px; color: #59463b; font-family: Georgia, "Noto Serif Devanagari", "Nirmala UI", serif; font-size: 1.08rem; line-height: 2; }
+    .letter .signoff { margin-bottom: 0; color: var(--rose-dark); font-weight: 700; }
+    .footer-note { margin: 18px 0 0; color: var(--muted); font-size: .82rem; text-align: center; }
+    [hidden] { display: none !important; }
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 20px, 760px); padding-top: 12px; }
+      .card { border-radius: 22px; }
+      .roadmap { gap: 5px; }
+      .roadmap span { padding: 9px 2px; font-size: .68rem; }
+      .gift-grid { grid-template-columns: 1fr; }
+      .gift { min-height: 0; padding: 18px; }
+      .gift-icon { display: inline-block; margin: 0 8px 0 0; vertical-align: middle; }
+      .gift h3 { display: inline-block; vertical-align: middle; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline"><span class="brand">A little something for you</span><span class="tiny-heart" aria-hidden="true">♥</span></div>
+
+    <section class="card" id="welcome" aria-labelledby="welcome-title">
+      <div class="content">
+        <p class="eyebrow">Made with all my heart</p>
+        <h1 id="welcome-title">Welcome,<br>Pritish <span class="tiny-heart">♥</span> Subhu</h1>
+        <p class="lead">A tiny adventure, made just for you. Solve five little challenges, unlock your surprises, and save the sweetest part for last.</p>
+        <div class="welcome-art" aria-hidden="true">💌 🌷 💝</div>
+        <div class="roadmap" aria-label="What's waiting for you">
+          <span><b>🗝️</b>5 challenges</span><span><b>⌚</b>Watch</span><span><b>💍</b>Ring</span><span><b>💄</b>Beauty</span><span><b>❤️</b>Letter</span>
+        </div>
+        <button class="button" id="start-button" type="button">Unlock my heart <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="card" id="game" aria-labelledby="challenge-title" hidden>
+      <div class="content">
+        <div class="game-head"><p class="eyebrow">Unlock my heart</p><span class="counter" id="challenge-counter">Challenge 1 of 5</span></div>
+        <div class="track" role="progressbar" aria-label="Challenges completed" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div class="track-fill" id="progress-fill"></div></div>
+        <h2 id="challenge-title">A little question</h2>
+        <p class="prompt" id="challenge-prompt"></p>
+        <div id="challenge-area"></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <div class="challenge-actions" id="challenge-actions" hidden><button class="button" id="next-challenge" type="button">Next challenge <span aria-hidden="true">→</span></button></div>
+      </div>
+    </section>
+
+    <section class="card" id="gifts" aria-labelledby="gifts-title" hidden>
+      <div class="content">
+        <p class="eyebrow">You did it!</p>
+        <h2 id="gifts-title">Three little surprises</h2>
+        <p class="lead">Each one comes with a tiny note from me. Open them one by one 💝</p>
+        <div class="gift-grid">
+          <article class="gift"><span class="gift-icon" aria-hidden="true">⌚</span><h3>Gift Box 1 · Watch</h3><button class="button secondary gift-button" data-gift="0" type="button">Open box</button><p class="gift-note" hidden>For every moment ahead — I hope we make a million lovely memories together. ✨</p></article>
+          <article class="gift"><span class="gift-icon" aria-hidden="true">💍</span><h3>Gift Box 2 · Ring</h3><button class="button secondary gift-button" data-gift="1" type="button" disabled>Open box</button><p class="gift-note" hidden>A little circle to remind you that my heart always finds its way back to you. 💗</p></article>
+          <article class="gift"><span class="gift-icon" aria-hidden="true">💄</span><h3>Gift Box 3 · Beauty</h3><button class="button secondary gift-button" data-gift="2" type="button" disabled>Open box</button><p class="gift-note" hidden>A little something to celebrate the beautiful person you are — inside and out. 🌸</p></article>
+        </div>
+        <p class="feedback" id="gift-feedback" aria-live="polite">Start with the first box ✨</p>
+        <button class="button" id="read-letter" type="button" hidden>One last thing… <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="card" id="finale" aria-labelledby="finale-title" hidden>
+      <div class="content">
+        <p class="eyebrow">For you, always</p>
+        <h2 id="finale-title">A letter from my heart ❤️</h2>
+        <article class="letter" lang="hi">
+          <p>प्रिय सुभु,</p>
+          <p>तुम्हारी मुस्कान मेरे हर दिन को थोड़ा और खूबसूरत बना देती है। तुम्हारे साथ बिताया हर पल मेरे लिए एक प्यारी याद है, और तुम्हारा साथ मेरी सबसे बड़ी खुशी।</p>
+          <p>दूरी हो या पास, मेरी परवाह और मेरा प्यार हमेशा तुम्हारे साथ है। तुम्हारे सपने पूरे हों, तुम्हारी आँखों में हमेशा चमक रहे, और तुम्हें हर दिन यह एहसास हो कि तुम कितनी खास हो।</p>
+          <p>मेरी ज़िंदगी में होने के लिए शुक्रिया। आज, कल और हर आने वाले दिन — मैं तुम्हें और भी ज़्यादा खुशियाँ देना चाहता हूँ।</p>
+          <p class="signoff">बहुत सारा प्यार,<br>तुम्हारा प्रितीश ❤️</p>
+        </article>
+        <p class="lead">The best gift is getting to make more memories with you. 💞</p>
+        <button class="button secondary" id="restart-button" type="button">Play again</button>
+      </div>
+    </section>
+    <p class="footer-note">A little game, a lot of love. 💌</p>
+  </main>
+
+  <script>
+    (() => {
+      const welcome = document.getElementById('welcome');
+      const game = document.getElementById('game');
+      const gifts = document.getElementById('gifts');
+      const finale = document.getElementById('finale');
+      const title = document.getElementById('challenge-title');
+      const prompt = document.getElementById('challenge-prompt');
+      const area = document.getElementById('challenge-area');
+      const feedback = document.getElementById('feedback');
+      const actions = document.getElementById('challenge-actions');
+      const nextButton = document.getElementById('next-challenge');
+      const progressFill = document.getElementById('progress-fill');
+      const progressTrack = document.querySelector('.track');
+      const counter = document.getElementById('challenge-counter');
+      let challenge = 0;
+      let complete = false;
+      let hearts = 0;
+      let matches = 0;
+      let selectedCard = null;
+      let lockedCards = false;
+      let nextGift = 0;
+
+      const challenges = [
+        { title: 'The way to my heart', prompt: 'What would make an ordinary day feel special to me?', type: 'quiz' },
+        { title: 'Send some love', prompt: 'Tap the heart five times to fill this little love meter.', type: 'hearts' },
+        { title: 'A secret word', prompt: 'Put the letters together to reveal the name I love saying: H U B S U', type: 'word' },
+        { title: 'Find the matching pairs', prompt: 'Turn over the cards and find all three matching pairs.', type: 'memory' },
+        { title: 'Our perfect little date', prompt: 'Pick the plan that sounds most like a perfect us-kind-of-evening.', type: 'date' }
+      ];
+
+      function show(section) {
+        [welcome, game, gifts, finale].forEach((item) => { item.hidden = item !== section; });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function finishChallenge(message) {
+        if (complete) return;
+        complete = true;
+        feedback.textContent = message;
+        actions.hidden = false;
+        area.querySelectorAll('button, input').forEach((control) => { control.disabled = true; });
+      }
+
+      function renderChallenge() {
+        const item = challenges[challenge];
+        complete = false;
+        title.textContent = item.title;
+        prompt.textContent = item.prompt;
+        counter.textContent = `Challenge ${challenge + 1} of 5`;
+        feedback.textContent = '';
+        actions.hidden = true;
+        progressFill.style.width = `${challenge * 20}%`;
+        progressTrack.setAttribute('aria-valuenow', String(challenge));
+        area.replaceChildren();
+
+        if (item.type === 'quiz' || item.type === 'date') {
+          const choices = item.type === 'quiz'
+            ? [['A big fancy party', 'party'], ['A quiet moment together and chai', 'chai'], ['A day with no snacks', 'no-snacks']]
+            : [['A long walk and chai, with no rush', 'chai-date'], ['A meeting that could be an email', 'meeting'], ['No talking, just chores', 'chores']];
+          const group = document.createElement('div');
+          group.className = 'choices';
+          choices.forEach(([label, answer]) => {
+            const button = document.createElement('button');
+            button.type = 'button'; button.className = 'choice'; button.textContent = label;
+            button.addEventListener('click', () => answer === (item.type === 'quiz' ? 'chai' : 'chai-date')
+              ? finishChallenge('That sounds just like us 💗')
+              : feedback.textContent = 'Hmm, try the answer that feels most like us ☺️');
+            group.append(button);
+          });
+          area.append(group);
+        } else if (item.type === 'hearts') {
+          hearts = 0;
+          const row = document.createElement('div'); row.className = 'heart-game';
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'heart-button'; button.textContent = '♥'; button.setAttribute('aria-label', 'Send a heart');
+          const count = document.createElement('strong'); count.textContent = '0 / 5 hearts'; count.setAttribute('aria-live', 'polite');
+          button.addEventListener('click', () => { hearts += 1; count.textContent = `${hearts} / 5 hearts`; if (hearts === 5) finishChallenge('Five hearts sent — and a million more waiting 💞'); });
+          row.append(button, count); area.append(row);
+        } else if (item.type === 'word') {
+          const form = document.createElement('form'); form.className = 'word-form';
+          form.innerHTML = '<label class="visually-hidden" for="word-answer">Your answer</label><input id="word-answer" name="answer" autocomplete="off" maxlength="8" placeholder="Type the name" required><button class="button" type="submit">Check it</button>';
+          form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const answer = new FormData(form).get('answer').trim().toUpperCase();
+            if (answer === 'SUBHU') finishChallenge('You got it — my favorite name 💘');
+            else feedback.textContent = 'Not quite — rearrange those letters and try again.';
+          });
+          area.append(form);
+        } else {
+          matches = 0; selectedCard = null; lockedCards = false;
+          const cards = ['🌙', '🌷', '💖', '🌷', '🌙', '💖'];
+          const order = [3, 0, 5, 2, 1, 4];
+          const grid = document.createElement('div'); grid.className = 'memory-grid';
+          order.forEach((cardIndex, position) => {
+            const button = document.createElement('button'); button.type = 'button'; button.className = 'memory-card'; button.textContent = '?';
+            button.setAttribute('aria-label', `Hidden card ${position + 1}`);
+            button.addEventListener('click', () => {
+              if (lockedCards || button.disabled || button.classList.contains('matched')) return;
+              button.textContent = cards[cardIndex]; button.setAttribute('aria-label', `Card ${position + 1}: ${cards[cardIndex]}`);
+              if (selectedCard === null) { selectedCard = { button, value: cards[cardIndex] }; return; }
+              if (selectedCard.button === button) return;
+              if (selectedCard.value === cards[cardIndex]) {
+                button.classList.add('matched'); selectedCard.button.classList.add('matched');
+                button.disabled = true; selectedCard.button.disabled = true; selectedCard = null; matches += 1;
+                if (matches === 3) finishChallenge('Every pair found — just like we belong together 🌷');
+              } else {
+                lockedCards = true;
+                const previous = selectedCard.button;
+                selectedCard = null;
+                window.setTimeout(() => {
+                  button.textContent = '?'; previous.textContent = '?';
+                  button.setAttribute('aria-label', 'Hidden card'); previous.setAttribute('aria-label', 'Hidden card');
+                  lockedCards = false;
+                }, 750);
+              }
+            });
+            grid.append(button);
+          });
+          area.append(grid);
+        }
+      }
+
+      document.getElementById('start-button').addEventListener('click', () => { challenge = 0; renderChallenge(); show(game); });
+      nextButton.addEventListener('click', () => {
+        challenge += 1;
+        if (challenge === challenges.length) {
+          progressFill.style.width = '100%'; progressTrack.setAttribute('aria-valuenow', '5'); show(gifts);
+        } else renderChallenge();
+      });
+
+      document.querySelectorAll('.gift-button').forEach((button) => {
+        button.addEventListener('click', () => {
+          const index = Number(button.dataset.gift);
+          if (index !== nextGift) return;
+          button.disabled = true; button.textContent = 'Opened ✓';
+          button.closest('.gift').querySelector('.gift-note').hidden = false;
+          nextGift += 1;
+          const buttons = [...document.querySelectorAll('.gift-button')];
+          if (nextGift < buttons.length) buttons[nextGift].disabled = false;
+          document.getElementById('gift-feedback').textContent = nextGift < buttons.length ? 'Aww, one more surprise awaits 💝' : 'All your surprises are open. I saved one last thing for you ❤️';
+          if (nextGift === buttons.length) document.getElementById('read-letter').hidden = false;
+        });
+      });
+
+      document.getElementById('read-letter').addEventListener('click', () => show(finale));
+      document.getElementById('restart-button').addEventListener('click', () => {
+        nextGift = 0;
+        document.querySelectorAll('.gift-button').forEach((button, index) => {
+          button.disabled = index !== 0; button.textContent = 'Open box';
+          button.closest('.gift').querySelector('.gift-note').hidden = true;
+        });
+        document.getElementById('read-letter').hidden = true;
+        document.getElementById('gift-feedback').textContent = 'Start with the first box ✨';
+        show(welcome);
+      });
+    })();
+  </script>
+  <style>.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }</style>
+</body>
+</html>
