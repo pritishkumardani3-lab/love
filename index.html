@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7f5">
+  <title>Welcome – Pritish ❤️ Subhu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #472936;
+      --muted: #876c76;
+      --rose: #d84b72;
+      --rose-dark: #b8325a;
+      --blush: #fff1f2;
+      --paper: #fffdfb;
+      --gold: #d09b48;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 18%, #ffe1e7 0, transparent 30%),
+        radial-gradient(ellipse at 88% 82%, #f9e8d8 0, transparent 32%),
+        #fff7f5;
+    }
+
+    button { font: inherit; }
+
+    .game {
+      width: min(100%, 620px);
+      min-height: 490px;
+      padding: clamp(24px, 6vw, 48px);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid #f5e1e2;
+      border-radius: 28px;
+      background: rgb(255 253 251 / 94%);
+      box-shadow: 0 24px 70px rgb(112 52 73 / 12%);
+    }
+
+    .sparkle {
+      position: absolute;
+      z-index: 0;
+      color: #efc5cc;
+      font-size: 22px;
+      pointer-events: none;
+    }
+    .sparkle-one { top: 26px; right: 34px; }
+    .sparkle-two { bottom: 26px; left: 28px; font-size: 16px; }
+
+    .content { position: relative; z-index: 1; }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--rose);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      line-height: 1.15;
+    }
+    h1 { margin-bottom: 14px; font-size: clamp(2.4rem, 9vw, 4rem); }
+    h2 { margin-bottom: 14px; font-size: clamp(1.9rem, 7vw, 2.7rem); }
+    .subtitle { color: var(--muted); line-height: 1.7; }
+
+    .hero-heart {
+      display: block;
+      margin: 4px 0 18px;
+      color: var(--rose);
+      font-size: 68px;
+      line-height: 1;
+      animation: heartbeat 1.6s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      12% { transform: scale(1.12); }
+      24% { transform: scale(1); }
+      36% { transform: scale(1.08); }
+    }
+
+    .button {
+      min-height: 48px;
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: var(--rose);
+      box-shadow: 0 8px 18px rgb(216 75 114 / 22%);
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .button:hover { background: var(--rose-dark); transform: translateY(-2px); }
+    .button:focus-visible, .choice:focus-visible, .gift-card:focus-visible {
+      outline: 3px solid #e8a7b8;
+      outline-offset: 3px;
+    }
+
+    .progress-wrap { margin: 24px 0 30px; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .progress {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #f5e5e7;
+    }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #e87991, #d84b72);
+      transition: width .4s ease;
+    }
+
+    .challenge-number {
+      display: inline-grid;
+      width: 38px;
+      height: 38px;
+      margin-bottom: 17px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--rose-dark);
+      background: var(--blush);
+      font-weight: 800;
+    }
+
+    .choices { display: grid; gap: 11px; margin-top: 24px; }
+    .choice {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #f0dfe1;
+      border-radius: 14px;
+      color: var(--ink);
+      background: white;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .choice:hover { transform: translateY(-1px); border-color: #e8a2b3; background: #fff8f8; }
+    .choice.correct { border-color: #8dbb9a; background: #f2fbf3; }
+    .choice.incorrect { border-color: #e5a1a1; background: #fff5f4; }
+    .feedback { min-height: 26px; margin: 13px 2px 0; color: var(--rose-dark); font-weight: 700; }
+
+    .gift-list { display: grid; gap: 12px; margin: 25px 0; }
+    .gift-card {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 17px;
+      border: 1px solid #f0dfe1;
+      border-radius: 16px;
+      color: var(--ink);
+      background: white;
+      cursor: pointer;
+      text-align: left;
+    }
+    .gift-card:disabled { cursor: default; opacity: .58; }
+    .gift-icon { font-size: 29px; }
+    .gift-name { display: block; font-weight: 800; }
+    .gift-note { display: block; margin-top: 4px; color: var(--muted); font-size: .9rem; }
+    .gift-status { margin-left: auto; color: var(--rose); font-size: .85rem; font-weight: 800; }
+
+    .letter {
+      margin: 22px 0;
+      padding: 23px;
+      border: 1px solid #f1e1dc;
+      border-radius: 17px;
+      background: #fff9f3;
+      font-family: Georgia, "Noto Serif Devanagari", serif;
+      font-size: 1.08rem;
+      line-height: 2;
+      white-space: pre-line;
+    }
+    .signature { margin: 0; color: var(--rose-dark); font-weight: 800; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-live="polite">
+    <span class="sparkle sparkle-one" aria-hidden="true">✦</span>
+    <span class="sparkle sparkle-two" aria-hidden="true">✧</span>
+    <div id="screen" class="content"></div>
+  </main>
+  <script>
+    const challenges = [
+      {
+        question: "What is the best part of being us?",
+        options: ["The little everyday moments", "Laughing at our own silly jokes", "All of it, because it’s us"],
+        answer: 2
+      },
+      {
+        question: "If our love had a soundtrack, what would it sound like?",
+        options: ["A song that makes us smile", "Our favourite song on repeat", "A duet—with a few off-key notes"],
+        answer: 2
+      },
+      {
+        question: "What’s the secret ingredient in a perfect day together?",
+        options: ["A grand adventure", "A cosy day and your company", "One more snack than we planned"],
+        answer: 1
+      },
+      {
+        question: "Choose your forever superpower:",
+        options: ["Finding each other in every crowd", "Making each other laugh", "Turning ordinary days into memories"],
+        answer: 0
+      },
+      {
+        question: "One last question… who has your whole heart?",
+        options: ["Pritish ❤️", "Subhu ❤️", "We have each other’s"],
+        answer: 2
+      }
+    ];
+
+    const gifts = [
+      { name: "Gift Box 1", item: "A watch", icon: "⌚", note: "For all the beautiful time still waiting for us." },
+      { name: "Gift Box 2", item: "A ring", icon: "💍", note: "A little circle to remind you that my love has no end." },
+      { name: "Gift Box 3", item: "Beauty products", icon: "💄", note: "A little something to celebrate the beauty you already bring into my world." }
+    ];
+
+    const screen = document.querySelector("#screen");
+    let stage = "welcome";
+    let challengeIndex = 0;
+    let openedGifts = new Set();
+    let answered = false;
+
+    function renderWelcome() {
+      stage = "welcome";
+      screen.innerHTML = `
+        <p class="eyebrow">A little surprise, made with love</p>
+        <span class="hero-heart" aria-hidden="true">♥</span>
+        <h1>Welcome<br>Pritish <span aria-hidden="true">❤️</span> Subhu</h1>
+        <p class="subtitle">A tiny game, a few surprises, and one very big feeling.<br>Ready to unlock what’s inside?</p>
+        <button class="button" id="start">Open your surprise <span aria-hidden="true">→</span></button>`;
+      document.querySelector("#start").addEventListener("click", () => {
+        challengeIndex = 0;
+        renderChallenge();
+      });
+    }
+
+    function renderChallenge() {
+      stage = "challenge";
+      answered = false;
+      const challenge = challenges[challengeIndex];
+      const progress = (challengeIndex / challenges.length) * 100;
+      screen.innerHTML = `
+        <p class="eyebrow">Unlock my heart</p>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Five little challenges</span><span>${challengeIndex} of ${challenges.length}</span></div>
+          <div class="progress" role="progressbar" aria-label="Challenge progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${challengeIndex}"><div class="progress-fill" style="width:${progress}%"></div></div>
+        </div>
+        <span class="challenge-number">${challengeIndex + 1}</span>
+        <h2>${challenge.question}</h2>
+        <p class="subtitle">Pick the answer your heart already knows.</p>
+        <div class="choices">${challenge.options.map((option, i) => `<button class="choice" data-choice="${i}">${option}</button>`).join("")}</div>
+        <p class="feedback" id="feedback" role="status"></p>`;
+      screen.querySelectorAll(".choice").forEach(button => button.addEventListener("click", () => chooseAnswer(Number(button.dataset.choice), button)));
+    }
+
+    function chooseAnswer(choice, button) {
+      if (answered) return;
+      const challenge = challenges[challengeIndex];
+      const feedback = document.querySelector("#feedback");
+      if (choice !== challenge.answer) {
+        button.classList.add("incorrect");
+        feedback.textContent = "Not quite—try the answer that feels most like us 💗";
+        window.setTimeout(() => button.classList.remove("incorrect"), 700);
+        return;
+      }
+      answered = true;
+      button.classList.add("correct");
+      screen.querySelectorAll(".choice").forEach(option => { option.disabled = true; });
+      feedback.textContent = challengeIndex === challenges.length - 1 ? "You did it! My heart is all yours. 💖" : "That’s it! One more little piece of my heart is yours. 💖";
+      window.setTimeout(() => {
+        challengeIndex++;
+        if (challengeIndex === challenges.length) renderGifts();
+        else renderChallenge();
+      }, 900);
+    }
+
+    function renderGifts() {
+      stage = "gifts";
+      screen.innerHTML = `
+        <p class="eyebrow">You unlocked my heart</p>
+        <h2>Three little gifts<br>for my favourite person</h2>
+        <p class="subtitle">Tap each box to open your surprise.</p>
+        <div class="gift-list">${gifts.map((gift, i) => `
+          <button class="gift-card" data-gift="${i}" ${openedGifts.has(i) ? "disabled" : ""}>
+            <span class="gift-icon" aria-hidden="true">${openedGifts.has(i) ? gift.icon : "🎁"}</span>
+            <span><span class="gift-name">${gift.name} · ${openedGifts.has(i) ? gift.item : "A surprise awaits"}</span><span class="gift-note">${openedGifts.has(i) ? gift.note : "Tap to reveal"}</span></span>
+            <span class="gift-status">${openedGifts.has(i) ? "Opened ✓" : "Open"}</span>
+          </button>`).join("")}</div>
+        ${openedGifts.size === gifts.length ? `<button class="button" id="letter">Read your love letter <span aria-hidden="true">→</span></button>` : `<p class="subtitle">${openedGifts.size} of ${gifts.length} gifts opened</p>`}`;
+      screen.querySelectorAll("[data-gift]").forEach(button => button.addEventListener("click", () => {
+        openedGifts.add(Number(button.dataset.gift));
+        renderGifts();
+      }));
+      document.querySelector("#letter")?.addEventListener("click", renderLetter);
+    }
+
+    function renderLetter() {
+      stage = "letter";
+      screen.innerHTML = `
+        <p class="eyebrow">For you, always</p>
+        <h2>मेरे प्यारे Subhu के लिए ❤️</h2>
+        <div class="letter" lang="hi">प्यारे Subhu,
+
+तुम मेरी ज़िंदगी की सबसे खूबसूरत मुस्कान हो। तुम्हारे साथ बिताया हर छोटा-सा पल मेरे लिए एक ख़ास याद बन जाता है। तुम्हारी हँसी, तुम्हारा साथ और तुम्हारा प्यार—मेरी दुनिया को और भी सुंदर बना देते हैं।
+
+यह छोटे-छोटे तोहफ़े उस बड़े प्यार की बस एक झलक हैं, जो मेरे दिल में तुम्हारे लिए है। आज, कल और हर आने वाले दिन—मैं तुम्हारे साथ और नई यादें बनाना चाहता हूँ।
+
+तुम मेरे लिए बहुत ख़ास हो। हमेशा ऐसे ही मुस्कुराते रहना।
+
+ढेर सारा प्यार,
+तुम्हारा Pritish ❤️</div>
+        <p class="signature">The best is yet to come. ❤️</p>
+        <button class="button" id="again" style="margin-top:22px">Play our little game again</button>`;
+      document.querySelector("#again").addEventListener("click", () => {
+        openedGifts = new Set();
+        renderWelcome();
+      });
+    }
+
+    renderWelcome();
+  </script>
+</body>
+</html>
