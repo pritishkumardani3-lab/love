@@ -190,7 +190,7 @@
     <p class="eyebrow">A tiny quiz with a suspiciously big ending</p>
     <h1>This game is locked 🔒</h1>
     <p class="intro">Open the private invite link to play. This address alone does not include access.</p>
-    <p class="access-note">This is a casual link gate, not strong security: anyone who gets the invite link can forward it.</p>
+    <p class="access-note">This public page uses a private invite link, not account login. Anyone with the link can forward it, so treat it like a password.</p>
   </main>
 
   <main id="game-app" class="game hidden">
@@ -227,7 +227,7 @@
   </main>
 
   <script>
-    const ACCESS_CODE = '143love';
+    const INVITE_TOKEN_HASH = 'ee45ca417b33066927b5e1288d09b69d403c683eec559f6cdafa316a95f10050';
 
     const questions = [
       { id: 'hello', prompt: 'Hi! What do you say back?', placeholder: 'Type hello…', helper: 'This is the easiest test you will ever take.' },
@@ -494,11 +494,27 @@
       clockTimer = window.setInterval(updateClock, 1000);
     });
 
-    if (new URLSearchParams(window.location.search).get('unlock') === ACCESS_CODE) {
-      gameApp.classList.remove('hidden');
-    } else {
-      accessGate.classList.remove('hidden');
+    async function verifyInviteLink() {
+      const token = new URLSearchParams(window.location.hash.slice(1)).get('invite');
+      if (!token) {
+        accessGate.classList.remove('hidden');
+        return;
+      }
+
+      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+      const tokenHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      if (tokenHash === INVITE_TOKEN_HASH) {
+        gameApp.classList.remove('hidden');
+      } else {
+        accessGate.classList.remove('hidden');
+      }
     }
+
+    verifyInviteLink().catch(error => {
+      accessGate.classList.remove('hidden');
+      accessGate.querySelector('.access-note').textContent = 'This browser could not verify the invite link. Try an up-to-date browser on a secure connection.';
+      console.error('Invite-link verification failed.', error);
+    });
   </script>
 </body>
 </html>
