@@ -181,14 +181,13 @@
 
   <script>
     const questions = [
-      { prompt: 'Hi! What do you say back?', placeholder: 'Type hello…', helper: 'This is the easiest test you will ever take.' },
-      { prompt: 'How are you?', placeholder: 'Type fine…', helper: '“Fine” is the official answer. Other answers are also accepted.' },
-      { prompt: 'You know who I am?', type: 'choice', helper: 'Be honest. The quiz can handle it.' },
-      { prompt: 'What is my name?', placeholder: 'Take a guess…', helper: 'A very famous name, obviously.' },
-      { prompt: '1 + 4 + 3 = ?', placeholder: 'Enter the top-secret answer…', helper: 'Think outside the calculator.' },
-      { prompt: 'What is the time?', placeholder: 'Look at the watch, then type anything…', helper: 'This very official watch is right twice a day.' , type: 'watch' },
-      { prompt: 'What is your ring size?', placeholder: 'Any answer will do…', helper: 'This question is for extremely scientific reasons.' },
-      { prompt: 'Your face is dirty. Is it?', type: 'choice', helper: 'Answer yes for a totally real makeover.' }
+      { id: 'hello', prompt: 'Hi! What do you say back?', placeholder: 'Type hello…', helper: 'This is the easiest test you will ever take.' },
+      { id: 'how', prompt: 'How are you?', placeholder: 'Type fine…', helper: '“Fine” is the official answer. Other answers are also accepted.' },
+      { id: 'identity', prompt: 'You know who I am?', type: 'choice', helper: 'Be honest. The quiz can handle it.' },
+      { id: 'math', prompt: '1 + 4 + 3 = ?', placeholder: 'Enter the top-secret answer…', helper: 'Think outside the calculator.' },
+      { id: 'time', prompt: 'What is the time?', placeholder: 'Look at the watch, then type anything…', helper: 'This very official watch is right twice a day.', type: 'watch' },
+      { id: 'ring', prompt: 'What is your ring size?', placeholder: 'Any answer will do…', helper: 'This question is for extremely scientific reasons.' },
+      { id: 'face', prompt: 'Your face is dirty. Is it?', type: 'choice', helper: 'Answer yes for a totally real makeover.' }
     ];
 
     const title = document.getElementById('title');
@@ -206,7 +205,7 @@
     let hasNameQuestion = false;
 
     function updateProgress() {
-      const total = hasNameQuestion ? questions.length : questions.length - 1;
+      const total = questions.length;
       const number = index + 1;
       stepLabel.textContent = `Question ${number} of ${total}`;
       progressFill.style.width = `${Math.min(100, (number / total) * 100)}%`;
@@ -286,13 +285,13 @@
       const question = questions[index];
       const typed = value.trim();
       let message = 'Verified! Your answer has passed the highly scientific vibe check. ✅';
-      if (index === 0) message = typed.toLowerCase() === 'hello' ? 'Hello received. Excellent manners! ✅' : 'Close enough! We will count that as hello. ✅';
-      if (index === 1) message = typed.toLowerCase() === 'fine' ? 'Verified: you are officially fine. ✅' : 'Answer verified. You are now officially doing great. ✅';
-      if (index === 3) message = typed.toLowerCase() === 'pritish' ? 'Correct! Pritish is impressed you remembered. ✅' : 'Answer verified! The name we were looking for was Pritish. ✅';
-      if (index === 4) message = typed === '143' ? 'Correct! 143 means “I love you.” Secret code unlocked! ✅' : 'Verified anyway! The top-secret answer is 143. The calculator has been dismissed. ✅';
-      if (index === 5) message = 'Time answer verified. The watch says you are doing amazing. ✅';
-      if (index === 6) message = 'Ring size recorded by the completely imaginary ring department. ✅';
-      if (index === 7) {
+      if (question.id === 'hello') message = typed.toLowerCase() === 'hello' ? 'Hello received. Excellent manners! ✅' : 'Close enough! We will count that as hello. ✅';
+      if (question.id === 'how') message = typed.toLowerCase() === 'fine' ? 'Verified: you are officially fine. ✅' : 'Answer verified. You are now officially doing great. ✅';
+      if (question.id === 'name') message = typed.toLowerCase() === 'pritish' ? 'Correct! Pritish is impressed you remembered. ✅' : 'Answer verified! The name we were looking for was Pritish. ✅';
+      if (question.id === 'math') message = typed === '143' ? 'Correct! 143 means “I love you.” Secret code unlocked! ✅' : 'Verified anyway! The top-secret answer is 143. The calculator has been dismissed. ✅';
+      if (question.id === 'time') message = 'Time answer verified. The watch says you are doing amazing. ✅';
+      if (question.id === 'ring') message = 'Ring size recorded by the completely imaginary ring department. ✅';
+      if (question.id === 'face') {
         if (typed.toLowerCase() === 'yes') {
           showMakeover();
           return;
@@ -303,10 +302,10 @@
     }
 
     function answerChoice(isYes) {
-      if (index === 2) {
+      if (questions[index].id === 'identity') {
         if (isYes) {
           hasNameQuestion = true;
-          questions.splice(3, 0, { prompt: 'Then what is my name?', placeholder: 'Take a guess…', helper: 'A very famous name, obviously.' });
+          questions.splice(3, 0, { id: 'name', prompt: 'Then what is my name?', placeholder: 'Take a guess…', helper: 'A very famous name, obviously.' });
           showFeedback('Ooh, confident! Let us check if you know the name…', 'Tell me the name →', advance);
         } else {
           hasNameQuestion = false;
@@ -314,7 +313,7 @@
         }
         return;
       }
-      if (index === questions.length - 1 && isYes) {
+      if (questions[index].id === 'face' && isYes) {
         showMakeover();
         return;
       }
@@ -407,8 +406,8 @@
 
     function restart() {
       index = 0;
+      if (hasNameQuestion) questions.splice(3, 1);
       hasNameQuestion = false;
-      questions.splice(3, 1);
       title.innerHTML = 'The Very Serious<br>Love Quiz 💌';
       intro.classList.add('hidden');
       progressArea.classList.remove('hidden');
